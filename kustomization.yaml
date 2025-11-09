@@ -1,0 +1,46 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: prowler
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: prowler
+
+configMapGenerator:
+  - name: prowler-app-config
+    envs:
+      - .env
+
+resources:
+  - base/namespace.yaml
+  - postgres/cluster.yaml
+  - postgres/secrets.yaml
+  - prowler-api/config.yaml
+  - prowler-api/secrets.yaml
+  - prowler-api/deployment.yaml
+  - prowler-api/service.yaml
+  - prowler-api/pvc.yaml
+  - prowler-api/ingress.yaml
+  - prowler-worker/deployment.yaml
+  - prowler-worker-beat/deployment.yaml
+  - prowler-ui/deployment.yaml
+  - prowler-ui/service.yaml
+  - prowler-ui/ingress.yaml
+
+helmCharts:
+  # Valkey (official valkey chart)
+  - name: valkey
+    repo: https://valkey.io/valkey-helm/
+    version: 0.7.7
+    releaseName: valkey
+    namespace: prowler
+    valuesInline:
+      replicaCount: 1
+      service:
+        type: ClusterIP
+        port: 6379
+      persistence:
+        enabled: true
+        size: 1Gi
+      # Enable auth in prod overlay if desired (see overlays/prod/patches.yaml for an example)

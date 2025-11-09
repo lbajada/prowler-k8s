@@ -1,0 +1,18 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: prowler-db
+  namespace: prowler
+spec:
+  instances: 1
+  storage:
+    size: 5Gi
+  enableSuperuserAccess: true
+  superuserSecret: 
+    name: prowler-postgres-su-secret
+  bootstrap: 
+    initdb:
+      database: prowler_db
+      owner: prowler_admin
+      secret:
+        name: prowler-postgres-admin-secret

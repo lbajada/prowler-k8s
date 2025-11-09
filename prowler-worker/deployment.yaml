@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prowler-worker
+  labels:
+    app: prowler-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prowler-worker
+  template:
+    metadata:
+      labels:
+        app: prowler-worker
+    spec:
+      containers:
+        - name: prowler-worker
+          image: prowlercloud/prowler-api:stable
+          imagePullPolicy: IfNotPresent
+          command: ["/home/prowler/docker-entrypoint.sh"]
+          args: ["worker"]
+          envFrom:
+            - configMapRef: { name: prowler-app-config }
+          ports:
+            - containerPort: 8000
+              name: worker

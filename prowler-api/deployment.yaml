@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: prowler-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: prowler-api
+  template:
+    metadata:
+      labels:
+        app: prowler-api
+    spec:
+      containers:
+        - name: api
+          image: prowlercloud/prowler-api:stable
+          command: ["/home/prowler/docker-entrypoint.sh", "prod"]
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef: { name: prowler-app-config }
+          env:
+            - name: DJANGO_TOKEN_SIGNING_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: django-token-private-key
+                  key: DJANGO_TOKEN_SIGNING_KEY
+            - name: DJANGO_TOKEN_VERIFYING_KEY
+              valueFrom:
+                configMapKeyRef:
+                  name: django-token-public-key
+                  key: DJANGO_TOKEN_VERIFYING_KEY
+          volumeMounts:
+            - name: api-config
+              mountPath: /home/prowler/.config/prowler-api
+            - name: api-output
+              mountPath: /tmp/prowler_api_output
+          readinessProbe:
+            tcpSocket: { port: 8080 }
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: 8080 }
+            initialDelaySeconds: 30
+            periodSeconds: 20
+      volumes:
+        - name: api-config
+          persistentVolumeClaim: { claimName: prowler-api-config-pvc }
+        - name: api-output
+          emptyDir: {}   # change to an RWX PVC if you must share across pods

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: django-token-public-key
+data:
+  # IMP: Generate your own for production using: openssl rsa -in private.pem -pubout -out public.pem
+  DJANGO_TOKEN_VERIFYING_KEY: |-
+    -----BEGIN PUBLIC KEY-----
+    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoPa4fS8vOIPmhB7ku15E
+    7G/XXw7HminYPbvKabDFIiVAX85w/DvXZnz7FjEBl6M/cUDQHss/qZ0Ck89a8X58
+    rbtUT4cGiDTlG6IdhTTleTtPnyeT6Mq5DFc5Oku2Q4559CLvQfZG+nOAmHad9ljh
+    kMV/xiJzX3RdUUH8O018E79EnHPo1BGHVGc9i6B94+csz855GGYf4nY0I67TalwM
+    8h9QXJyLKuSqmPCdg9j994ttswDEDqrsLYtOxHJIo6bFrxKSUJub38NXj45q2o8c
+    Ujyb5/9IJPc5VQCLcrByLId7h7mfD9NleJTN03dsEfmC8Eo3a2g3BG0oWKzsAxSb
+    5wIDAQAB
+    -----END PUBLIC KEY-----
